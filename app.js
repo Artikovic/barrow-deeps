@@ -5,11 +5,13 @@ const ic=(k,c='currentColor')=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill
 let role=0,nav=$('nav'),roles=['Танк','Хил','ДД'],sym=['shield','heal','sword'],colors=['#88b8ff','#7adca2','#f38a79'];
 const badge=i=>ic(sym[i],colors[i]);
 const time=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+const showVideoLinks=false;
 const vid=(id,t,label)=>'<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+id+'&t='+t+'s">'+ic('play')+label+' · '+time(t)+'</a>';
 nav.innerHTML=bosses.map(([id,n])=>'<button><img alt="" src="'+id+'-s.webp">'+n+'</button>').join('');
 [...nav.children].forEach((b,i)=>b.onclick=()=>location.hash=bosses[i][0]);
 function spell([id,name,desc,pair]){
  const links=([x,title])=>`<a target="_blank" rel="noopener" href="https://www.wowhead.com/forever/spell=${x}"><img alt="" src="${x}.jpg">${title}${ic('ext')}</a>`;
+ if(id===1293537)return `<section class="important phase"><small>Ключевая механика</small><h3>${links([id,name])}</h3><p>${desc}</p></section>`;
  if(pair)return `<section class="important"><small>Ключевая механика</small><div class="combo">${links([id,name])}<b>+</b>${links(pair)}</div><p>${desc}</p></section>`;
  return `<div class="spell">${links([id,name])}<p>${desc}</p></div>`;
 }
@@ -36,7 +38,7 @@ let i=Math.max(0,bosses.findIndex(b=>b[0]===location.hash.slice(1))),[id,n,d,t,a
 document.title=n+' • Barrow Deeps';
 [...nav.children].forEach((e,j)=>{e.classList.toggle('active',j===i);e.setAttribute('aria-pressed',j===i)});
 if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=nav.children[i].offsetLeft-nav.offsetLeft-30;
-$('#view').innerHTML=`<section class="hero"><img class="model" alt="" src="${id}.webp"><div class="eyebrow">Босс 0${i+1} &nbsp; / &nbsp; 05</div><h1>${n}</h1><div class="meta"><span style="color:${d==='Низкая'?'#86e0b2':d==='Средняя'?'#ffcd7d':'#ffa28f'}">● ${d} сложность</span><span>${badge(0)}${t} танк${t===2?'а':''}</span><span>${badge(1)}2 хила</span><span>${badge(2)}${8-t} ДД</span></div><div class="actions">${vid('LjxVAh5jylc',a,'Кратко')}${vid('h7NFumzqjhs',b,'Подробно')}</div></section>
+$('#view').innerHTML=`<section class="hero"><img class="model" alt="" src="${id}.webp"><div class="eyebrow">Босс 0${i+1} &nbsp; / &nbsp; 05</div><h1>${n}</h1><div class="meta"><span style="color:${d==='Низкая'?'#86e0b2':d==='Средняя'?'#ffcd7d':'#ffa28f'}">● ${d} сложность</span><span>${badge(0)}${t} танк${t===2?'а':''}</span><span>${badge(1)}2 хила</span><span>${badge(2)}${8-t} ДД</span></div>${showVideoLinks?`<div class="actions">${vid('LjxVAh5jylc',a,'Кратко')}${vid('h7NFumzqjhs',b,'Подробно')}</div>`:''}</section>
 <div class="grid"><div><article class="quick"><div class="row"><h2>${ic('bolt')}Кратко</h2></div>${q.map((s,k)=>'<div class="point"><b>'+(k+1)+'</b><span>'+s+'</span></div>').join('')}</article>
 <article><h2>${ic('people')}Тактика по ролям</h2><div class="roles">${roles.map((x,j)=>'<button>'+badge(j)+x+'</button>').join('')}</div><p id="role"></p></article></div>
 <article><h2>${ic('magic')}Способности</h2>${id==='elder-tangleclaw'?totemGuide(sp):id==='khalith-the-dreadspinner'?spiderGuide():''}${sp.map(spell).join('')}</article></div>`;
