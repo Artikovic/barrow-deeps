@@ -31,8 +31,77 @@ nav button{min-width:0;white-space:normal;text-align:left;line-height:1.2}
 @media(max-width:980px){nav button{font-size:13px;padding:8px;gap:7px}nav img{width:34px;height:34px}}
 @media(max-width:760px){nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}nav button{min-height:48px;padding:6px;gap:6px}nav img{width:30px;height:30px}.previewList{display:block}.locked h1{font-size:clamp(26px,6.8vw,40px);max-width:59%}.locked .model{bottom:22%;right:-15%}.status{font-size:14px}.lock svg{width:13px}}
 @media(max-width:365px){nav button{font-size:12px;gap:4px}nav img{width:24px;height:24px}}
+
+/* Защита от спойлеров */
+.spoiler-zone{position:relative;isolation:isolate;overflow:clip;border-radius:13px;margin-top:20px;min-height:390px}
+.spoiler-zone .grid{margin:0;filter:blur(13px);opacity:.48;pointer-events:none;user-select:none}
+.spoiler-veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,#44335652,#0e0e19ad 80%);border:1px solid #494053;border-radius:inherit;padding:clamp(28px,6vh,66px) 12px}
+.spoiler-panel{position:sticky;top:max(18px,calc(50vh - 138px));text-align:center;margin:auto;width:min(100%,520px);color:#fff3dc;text-shadow:0 2px 9px #080810}
+.spoiler-seal{display:flex;justify-content:center;align-items:center;gap:18px;color:var(--gold)}
+.spoiler-seal:before,.spoiler-seal:after{content:"";height:1px;width:74px;background:linear-gradient(90deg,transparent,#cda467)}
+.spoiler-seal:after{transform:rotate(180deg)}
+.spoiler-seal svg{width:37px;height:37px;stroke-width:1.35}
+.spoiler-panel h2{display:block;font:bold clamp(23px,3vw,32px)/1.2 Georgia,serif;color:inherit;margin:14px auto 8px;letter-spacing:normal;text-transform:none}
+.spoiler-panel p{margin:0;color:#ddd9e8;font-size:15px}
+.spoiler-check{margin:22px auto 12px;gap:15px;width:min(100%,284px);padding:16px 19px;background:#1a1926;border:1px solid #877355;border-radius:9px;color:#fff4db;box-shadow:0 6px 24px #07071166;font:bold 16px Arial;cursor:pointer}
+.spoiler-check:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.spoiler-check:before{content:"";width:21px;height:21px;border:2px solid var(--gold);border-radius:4px}
+.spoiler-check svg{margin-left:auto;color:var(--gold)}
+.spoiler-check[aria-busy=true]:before{border-radius:50%;border-right-color:transparent;animation:raid-spin .75s linear infinite}
+@keyframes raid-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spoiler-check[aria-busy=true]:before{animation:none}}
+.spoiler-panel [role=status]{color:#ffcf9c;font-size:14px;min-height:44px}
 </style>
 <header><div><div class="brand row"><svg viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 2 37 10 34 29 20 41 6 29 3 10Z M20 8 31 14 29 26 20 34 11 26 9 14Z"/><path fill="#d9b677" d="M20 10 25 21 20 31 15 21Z"/></svg><div>Barrow Deeps<small>WoW Forever</small></div></div></div></header>
 <main><nav aria-label="Боссы"></nav><div id="view"></div><footer>WoW Forever • 10 игроков • 12.12.2026 <a href="https://www.wowhead.com/forever/">Иконки · Wowhead</a><a href="https://talentsforever.com/raids/barrow-deeps">Модели и арена · Talents Forever</a></footer></main>
 
-<script src="data.js?v=ba53377"></script><script src="app.js"></script></html>
+<script src="data.js?v=ba53377"></script><script src="app.js"></script>
+<script>
+// false отключает защиту для Khalith & Arrax.
+const spoilerProtection = true;
+
+function applySpoilerProtection() {
+  const grid = document.querySelector('#view > .grid');
+  if (!spoilerProtection || location.hash !== '#khalith-the-dreadspinner' || !grid) return;
+
+  const zone = document.createElement('div');
+  zone.className = 'spoiler-zone';
+  grid.replaceWith(zone);
+  grid.inert = true;
+  grid.setAttribute('aria-hidden', 'true');
+  zone.append(grid);
+  zone.insertAdjacentHTML('beforeend', `
+    <div class="spoiler-veil">
+      <section class="spoiler-panel">
+        <div class="spoiler-seal">${ic('lock')}</div>
+        <h2>Страница закрыта от спойлеров</h2>
+        <p>Пройдите проверку, чтобы открыть тактику.</p>
+        <button type="button" class="spoiler-check">Я не робот ${ic('shield')}</button>
+        <div role="status"></div>
+      </section>
+    </div>`);
+
+  const button = zone.querySelector('button.spoiler-check');
+  const status = zone.querySelector('[role=status]');
+  const replies = [
+    'Проверка не пройдена. Попробуйте ещё раз.',
+    'Паук запутался в ответах. Повторите проверку.',
+    'Рейд ещё не готов. Проверьте готовность снова.',
+    'Выпало 99 из 100. Для доступа нужно 100. Попробуйте снова.'
+  ];
+  let attempt = 0;
+  button.onclick = () => {
+    if (button.hasAttribute('aria-busy')) return;
+    button.setAttribute('aria-busy', 'true');
+    status.textContent = 'Проверяем…';
+    setTimeout(() => {
+      button.removeAttribute('aria-busy');
+      status.textContent = replies[attempt++ % replies.length];
+    }, 1100);
+  };
+}
+
+// app.js регистрирует отрисовку босса раньше этого обработчика.
+window.addEventListener('hashchange', applySpoilerProtection);
+applySpoilerProtection();
+</script></html>
