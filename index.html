@@ -34,7 +34,7 @@ nav button{min-width:0;white-space:normal;text-align:left;line-height:1.2}
 
 /* Защита от спойлеров */
 .spoiler-zone{position:relative;isolation:isolate;overflow:clip;border-radius:13px;margin-top:20px;min-height:390px}
-.spoiler-zone .grid{margin:0;filter:blur(13px);opacity:.48;pointer-events:none;user-select:none}
+.spoiler-zone > :is(.grid, .preview){margin:0;filter:blur(13px);opacity:.48;pointer-events:none;user-select:none}
 .spoiler-veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,#44335652,#0e0e19ad 80%);border:1px solid #494053;border-radius:inherit;padding:clamp(28px,6vh,66px) 12px}
 .spoiler-panel{position:sticky;top:max(18px,calc(50vh - 138px));text-align:center;margin:auto;width:min(100%,520px);color:#fff3dc;text-shadow:0 2px 9px #080810}
 .spoiler-seal{display:flex;justify-content:center;align-items:center;gap:18px;color:var(--gold)}
@@ -57,19 +57,20 @@ nav button{min-width:0;white-space:normal;text-align:left;line-height:1.2}
 
 <script src="data.js?v=ba53377"></script><script src="app.js"></script>
 <script>
-// false отключает защиту для Khalith & Arrax.
+// false отключает защиту для всех боссов.
 const spoilerProtection = true;
 
 function applySpoilerProtection() {
-  const grid = document.querySelector('#view > .grid');
-  if (!spoilerProtection || location.hash !== '#khalith-the-dreadspinner' || !grid) return;
+  if (!spoilerProtection) return;
+  const guide = document.querySelector('#view > :is(.grid, .preview)');
+  if (!guide) return;
 
   const zone = document.createElement('div');
   zone.className = 'spoiler-zone';
-  grid.replaceWith(zone);
-  grid.inert = true;
-  grid.setAttribute('aria-hidden', 'true');
-  zone.append(grid);
+  guide.replaceWith(zone);
+  guide.inert = true;
+  guide.setAttribute('aria-hidden', 'true');
+  zone.append(guide);
   zone.insertAdjacentHTML('beforeend', `
     <div class="spoiler-veil">
       <section class="spoiler-panel">
